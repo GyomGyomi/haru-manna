@@ -9,11 +9,13 @@ import { lesson } from './views/lesson.js';
 import { review } from './views/review.js';
 import { bible } from './views/bible.js';
 import { record } from './views/record.js';
+import { dict } from './views/dict.js';
+import { closeSheet } from './ui/sheet.js';
 import { nest } from './views/nest.js';
 
 const app = document.getElementById('app');
 const nav = document.getElementById('nav');
-const ROUTES = { '': home, start, read: lesson, review, bible, record, nest };
+const ROUTES = { '': home, start, read: lesson, review, bible, record, nest, dict };
 const TABS = [['', 'path', '길'], ['review', 'review', '복습'], ['bible', 'bible', '성경'], ['record', 'record', '기록']];
 
 const ctx = {
@@ -36,6 +38,7 @@ let ticket = 0;
 async function render({ keepScroll = false } = {}) {
   const mine = ++ticket;
   hush();
+  closeSheet();
   current?.leave?.();
   const [name = '', ...params] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const state = store.state();

@@ -26,6 +26,9 @@ export function dayKind(state, d) {
 }
 export const KIND_TEXT = { read: '읽음', covered: '여분 만나로 메움', today: '오늘, 아직 읽지 않음', missed: '읽지 않음', future: '' };
 
+/** 성경 탭 안의 본문 | 사전 */
+export const bibleSwitch = (on) => `<nav class="switch" aria-label="성경 안에서">${[['bible', '본문'], ['dict', '사전']].map(([path, name]) => `<a href="#/${path}"${path === on ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>`;
+
 export function weekRow(state) {
   const sunday = addDays(state.today, -weekday(state.today));
   return `<ol class="week" aria-label="이번 주">${DAY_NAMES.map((name, i) => {

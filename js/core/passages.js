@@ -61,6 +61,13 @@ export function refLabel(index, ref) {
   return `${index[r.book - 1].name} ${r.chapter}${unit(r.book)} ${r.verse}절`;
 }
 
+/** 그 절이 들어 있는 본문의 ID */
+export function passageWith(index, ref) {
+  const r = parseRef(ref);
+  const [s, e] = index[r.book - 1].chapters[r.chapter - 1][1].find(([a, b]) => a <= r.verse && r.verse <= b);
+  return passageId(r.book, r.chapter, s, e);
+}
+
 export const minutes = (chars) => Math.max(1, Math.round(chars / CHARS_PER_MIN));
 
 /** 읽기 화면에서 한 번에 여는 묶음. 3절 안팎, 너무 길지 않게. */

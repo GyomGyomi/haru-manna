@@ -4,20 +4,14 @@ import { loadBook } from '../bible.js';
 import { ART } from '../art.js';
 import { ITEMS, SLOTS, isOwned, itemOf, outfit, ownedItems } from '../core/items.js';
 import { daylight } from '../core/progress.js';
-import { parseRef, passageId, passageLabel, refLabel } from '../core/passages.js';
+import { parseRef, passageLabel, passageWith, refLabel } from '../core/passages.js';
 import { esc, icon } from '../ui/dom.js';
 import { scene } from '../ui/scene.js';
 import { chime } from '../ui/sound.js';
 
 const shown = ITEMS.filter((i) => ART[i.id]);
 
-/** 물건의 구절이 들어 있는 본문 */
-function passageOf(index, item) {
-  if (item.how.passage) return item.how.passage;
-  const r = parseRef(item.verse);
-  const [s, e] = index[r.book - 1].chapters[r.chapter - 1][1].find(([a, b]) => a <= r.verse && r.verse <= b);
-  return passageId(r.book, r.chapter, s, e);
-}
+const passageOf = (index, item) => item.how.passage ?? passageWith(index, item.verse);
 
 export function howText(index, item, state) {
   const { streak, passage } = item.how;

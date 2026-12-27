@@ -2,6 +2,7 @@ import { bookProgress, isPassageDone } from '../core/progress.js';
 import { passageId, passageLabel } from '../core/passages.js';
 import { BOOK_ABOUT } from '../courses.js';
 import { esc, icon } from '../ui/dom.js';
+import { bibleSwitch } from './parts.js';
 
 const PARTS = [['구약', 0, 39], ['신약', 39, 66]];
 
@@ -12,7 +13,7 @@ export function bible(ctx, [id], state) {
   return {
     tab: 'bible',
     title: '성경',
-    html: `<main class="page"><h1>성경</h1><p>어디든 바로 펴서 읽을 수 있어요. 읽은 만큼 채워집니다.</p>
+    html: `<main class="page"><h1>성경</h1>${bibleSwitch('bible')}<p>어디든 바로 펴서 읽을 수 있어요. 읽은 만큼 채워집니다.</p>
       ${PARTS.map(([name, from, to]) => `<h2>${name}</h2><ul class="books">${index.slice(from, to).map((b) => {
         const { read, total, ratio } = bookProgress(state, b);
         return `<li><a href="#/bible/${b.id}" class="${ratio === 1 ? 'full-read' : ''}" style="--r:${ratio * 100}%"><span>${esc(b.name)}</span><small>${ratio === 1 ? '다 읽음' : read ? `${Math.max(1, Math.floor(ratio * 100))}%` : `${b.chapters.length}${b.id === 19 ? '편' : '장'}`}</small><span class="sr">${total}절 중 ${read}절 읽음</span></a></li>`;

@@ -9,6 +9,7 @@ import { NOTE_MAX } from '../core/events.js';
 import { esc, icon, ask, eul } from '../ui/dom.js';
 import { scene, setLight, bird } from '../ui/scene.js';
 import { chime, speak, hush, canSpeak, onVoicesReady } from '../ui/sound.js';
+import { wordsIn, markWords, openWord } from '../ui/sheet.js';
 import { trek, trekTo } from '../ui/trek.js';
 import { nextPassage, passageTitle, weekRow } from './parts.js';
 import { earned } from './badges.js';
@@ -28,6 +29,8 @@ export async function lesson(ctx, [id], before) {
   const verses = texts.map((text, i) => ({ ref: `${p.book}.${p.chapter}.${p.start + i}`, n: p.start + i, text }));
   const groups = groupVerses(texts, p.start);
   const guide = authoredFor(id);
+  const words = wordsIn(verses);
+  const refOf = (n) => `${p.book}.${p.chapter}.${n}`;
   const worn = outfit(before, ART);
 
   let stage = 'intro';
@@ -44,7 +47,7 @@ export async function lesson(ctx, [id], before) {
     ${guide ? `<p class="where">${esc(passageLabel(index, id))}</p><p>${esc(guide.intro)}</p>` : ''}
     <p class="note">본문 ${verses.length}절, 읽는 데 약 ${minutes(texts.join('').length)}분</p></section>${foot('<button class="btn" data-act="begin">읽기 시작</button>')}`;
 
-  const groupHTML = (g) => `<div class="verses" tabindex="-1">${g.map((v) => `<p class="scripture${isNote(v.text) ? ' absent' : ''}"><sup aria-label="${v.n}절">${v.n}</sup>${esc(v.text)}</p>`).join('')}</div>`;
+  const groupHTML = (g) => `<div class="verses" tabindex="-1">${g.map((v) => `<p class="scripture${isNote(v.text) ? ' absent' : ''}"><sup aria-label="${v.n}절">${v.n}</sup>${markWords(v.text, words.get(refOf(v.n)))}</p>`).join('')}</div>`;
 
   function say() {
     const g = groups[shown - 1];
@@ -147,6 +150,7 @@ export async function lesson(ctx, [id], before) {
     act: {
       begin,
       more,
+      word: (el) => openWord(index, el.dataset.id, id),
       listen(el) {
         listening = !listening;
         el.setAttribute('aria-pressed', String(listening));
