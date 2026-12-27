@@ -43,7 +43,7 @@ export function openWord(index, id, passage) {
   const d = document.createElement('dialog');
   d.className = 'sheet';
   d.setAttribute('aria-labelledby', 'sheet-title');
-  d.innerHTML = `<div class="sheet-in"><div class="sheet-head"><h2 id="sheet-title" tabindex="-1" autofocus>${esc(e.word)}</h2><span>${KINDS[e.kind]}</span>
+  d.innerHTML = `<div class="sheet-in"><div class="sheet-head"><h2 id="sheet-title" tabindex="-1" autofocus>${esc(e.word)}</h2><span>${KINDS[e.kind]}, 검토 전</span>
       <form method="dialog"><button class="round" aria-label="풀이 닫기">${icon('close')}</button></form></div>
     <p class="gist">${esc(e.gist)}</p>${here ? `<p><strong>${esc(refLabel(index, here.ref))}</strong> ${esc(here.text)}</p>` : ''}
     <details><summary>더 알기</summary>${e.more.map((m) => `<p>${esc(m)}</p>`).join('')}</details></div>`;
