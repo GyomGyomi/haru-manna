@@ -1,0 +1,17 @@
+{
+  "name": "하루만나",
+  "short_name": "하루만나",
+  "description": "성경을 하루 한 토막씩, 끊기지 않고.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e4efee",
+  "theme_color": "#1b2f52",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
