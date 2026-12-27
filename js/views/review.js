@@ -7,6 +7,7 @@ import { parseRef, refLabel } from '../core/passages.js';
 import { diffDays } from '../core/day.js';
 import { esc, icon } from '../ui/dom.js';
 import { bird } from '../ui/scene.js';
+import { originalButton } from '../ui/sheet.js';
 import { trek, trekTo } from '../ui/trek.js';
 import { chime } from '../ui/sound.js';
 
@@ -48,7 +49,7 @@ async function session(ctx, state) {
     const words = text.split(' ');
     const hint = words.slice(0, words.length > 6 ? 3 : 1).join(' ');
     root.innerHTML = `<section class="recall"><h1 tabindex="-1">${esc(refLabel(ctx.index, ref))}</h1>
-      <p class="scripture${open ? ' verses' : ''}">${open ? esc(text) : `${esc(hint)}…`}</p>${note ? `<p class="my-note">${esc(note)}</p>` : ''}</section>
+      <p class="scripture${open ? ' verses' : ''}">${open ? esc(text) : `${esc(hint)}…`}</p>${note ? `<p class="my-note">${esc(note)}</p>` : ''}${open ? originalButton(ref) : ''}</section>
       ${foot(open ? '<div class="pair"><button class="btn quiet" data-act="answer" data-ok="0">가물가물해요</button><button class="btn" data-act="answer" data-ok="1">기억나요</button></div>' : '<button class="btn" data-act="open">펼쳐 보기</button>')}`;
     scrollTo(0, 0);
     root.querySelector('h1').focus({ preventScroll: true });

@@ -1,0 +1,12 @@
+하루만나 원문·영어 자료 (개역한글 절에 맞춰 다시 묶고 필요한 항목만 남긴 것)
+
+영어: Berean Standard Bible. Public domain. https://berean.bible
+히브리어 본문: Westminster Leningrad Codex. Public domain.
+히브리어 낱말 번호: Open Scriptures Hebrew Bible, CC BY 4.0. https://github.com/openscriptures/morphhb
+그리스어 본문: Robinson-Pierpont Byzantine Textform 2018. Public domain. https://github.com/byztxt/byzantine-majority-text
+낱말 뜻(lex-h.json, lex-g.json): Strong's Dictionaries, openscriptures/strongs, CC BY-SA. https://github.com/openscriptures/strongs
+절 번호 맞춤: Copenhagen Alliance versification-specification, CC BY-SA 4.0. https://github.com/Copenhagen-Alliance/versification-specification
+모은 곳: crizin/bible-db (commit 8978c28). https://github.com/crizin/bible-db
+
+바꾼 점: 히브리어의 악센트 기호를 뺐고, 낱말마다 첫 번째 Strong 번호만 남겼으며, 뜻풀이의 괄호 기호를 정리했다. G5336의 오타(manager → manger)를 바로잡았다.
+이 폴더의 묶음 자료는 CC BY-SA 4.0으로 나눈다. https://creativecommons.org/licenses/by-sa/4.0/

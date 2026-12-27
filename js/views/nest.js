@@ -6,6 +6,7 @@ import { ITEMS, SLOTS, isOwned, itemOf, outfit, ownedItems } from '../core/items
 import { daylight } from '../core/progress.js';
 import { parseRef, passageLabel, passageWith, refLabel } from '../core/passages.js';
 import { esc, icon } from '../ui/dom.js';
+import { originalButton } from '../ui/sheet.js';
 import { scene } from '../ui/scene.js';
 import { chime } from '../ui/sound.js';
 
@@ -44,7 +45,7 @@ export async function nest(ctx, [id], first) {
     const r = parseRef(picked.verse);
     const text = (await loadBook(r.book))[r.chapter - 1][r.verse - 1];
     return `<h2>${picked.name}</h2><p class="note">${esc(howText(index, picked, state))}</p>
-      <blockquote><p class="scripture">${esc(text)}</p><footer>${esc(refLabel(index, picked.verse))}</footer></blockquote>
+      <blockquote><p class="scripture">${esc(text)}</p><footer>${esc(refLabel(index, picked.verse))}</footer>${originalButton(picked.verse)}</blockquote>
       <a class="btn quiet" href="#/read/${passageOf(index, picked)}">${isOwned(state, picked) && picked.how.passage ? '이 본문 다시 읽기' : '이 본문 읽기'}</a>`;
   };
 

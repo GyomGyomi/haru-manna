@@ -4,6 +4,7 @@ import { addDays, weekday } from '../core/day.js';
 import { bookProgress } from '../core/progress.js';
 import { parseRef, refLabel } from '../core/passages.js';
 import { esc, icon, toast, download, shareText, ask } from '../ui/dom.js';
+import { originalButton } from '../ui/sheet.js';
 import { coursePicker, goalPicker, estimate, dayKind, DAY_NAMES, KIND_TEXT } from './parts.js';
 import { allBadges } from './badges.js';
 
@@ -50,8 +51,8 @@ export async function record(ctx, [section], state) {
     <dl class="stats"><div><dt>지금 연속</dt><dd>${state.streak}일</dd></div><div><dt>가장 길었던 연속</dt><dd>${state.best}일</dd></div>
       <div><dt>읽은 절</dt><dd>${state.verseCount.toLocaleString('ko')}절</dd></div><div><dt>다 읽은 책</dt><dd>${books}권</dd></div></dl>
     <section id="calendar">${calendar(state, month)}</section>
-    <section><h2>담은 구절</h2>${kept.length ? `<ul class="kept">${kept.map(([ref, k]) => `<li><p class="scripture">${esc(texts.get(ref))}</p>${k.note ? `<p class="my-note">${esc(k.note)}</p>` : ''}
-      <div class="kept-foot"><span>${esc(refLabel(index, ref))}</span><button class="round" data-act="share" data-ref="${ref}" aria-label="${esc(refLabel(index, ref))} 나누기">${icon('share')}</button><button class="round" data-act="unkeep" data-ref="${ref}" aria-label="${esc(refLabel(index, ref))} 빼기">${icon('trash')}</button></div></li>`).join('')}</ul>`
+    <section><h2>담은 구절</h2>${kept.length ? `<ul class="kept">${kept.map(([ref, k]) => `<li><p class="scripture" data-act="verse" data-ref="${ref}">${esc(texts.get(ref))}</p>${k.note ? `<p class="my-note">${esc(k.note)}</p>` : ''}
+      ${originalButton(ref)}<div class="kept-foot"><span>${esc(refLabel(index, ref))}</span><button class="round" data-act="share" data-ref="${ref}" aria-label="${esc(refLabel(index, ref))} 나누기">${icon('share')}</button><button class="round" data-act="unkeep" data-ref="${ref}" aria-label="${esc(refLabel(index, ref))} 빼기">${icon('trash')}</button></div></li>`).join('')}</ul>`
       : '<p class="note">본문을 읽은 뒤 마음에 남은 구절을 고르면 여기에 모입니다.</p>'}</section>
     <section><h2>이정표</h2><ul class="badges">${allBadges(state, index).map((b) => `<li class="${b.on ? 'on' : ''}"><span class="wafer" aria-hidden="true">${b.on ? icon('check') : ''}</span><span><strong>${b.name}</strong><small>${b.desc}</small></span><span class="sr">${b.on ? '이룸' : '아직'}</span></li>`).join('')}</ul></section>
     <section id="settings" class="settings"><h2 tabindex="-1">설정</h2>
@@ -61,7 +62,7 @@ export async function record(ctx, [section], state) {
       <h3>매일 알림</h3><p>고른 시각에 매일 울리는 일정을 휴대폰 달력에 넣습니다.</p><div class="inline"><label>시각 <input type="time" id="remind" value="07:00" required></label><button class="btn small" data-act="remind">달력에 넣기</button></div>
       <h3>백업</h3><p>기록은 이 기기에만 저장됩니다. 파일로 내보내 두면 기기를 바꿔도 이어서 읽을 수 있어요.</p>
       <div class="inline"><button class="btn small" data-act="export">기록 내보내기</button><label class="btn small quiet">기록 불러오기<input class="sr" type="file" accept="application/json,.json" data-change="restore"></label></div>
-      <p class="source">본문: 성경전서 개역한글판 (대한성서공회, 1961). 본문 데이터: crizin/bible-db.</p></section></main>`;
+      <p class="source">본문: 성경전서 개역한글판 (대한성서공회, 1961). 본문 데이터: crizin/bible-db.<br>영어: Berean Standard Bible. 히브리어: Westminster Leningrad Codex, Open Scriptures Hebrew Bible (CC BY 4.0). 그리스어: Robinson-Pierpont 2018. 원어 낱말 뜻: Strong's Dictionaries, openscriptures (CC BY-SA). <a href="data/orig/LICENSE.txt" target="_blank" rel="noopener">자세한 출처</a></p></section></main>`;
 
   return {
     tab: 'record',

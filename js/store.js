@@ -6,8 +6,8 @@ import { dayKey } from './core/day.js';
 
 const EVENTS = 'haru-manna.events';
 const PREFS = 'haru-manna.prefs';
-const PREF_VALUES = { sound: [true, false], theme: ['auto', 'light', 'dark'], text: ['small', 'normal', 'large'] };
-const DEFAULTS = { sound: true, theme: 'auto', text: 'normal' };
+const PREF_VALUES = { sound: [true, false], theme: ['auto', 'light', 'dark'], text: ['small', 'normal', 'large'], hint: [true, false] };
+const DEFAULTS = { sound: true, theme: 'auto', text: 'normal', hint: true };
 
 function readEvents() {
   const raw = localStorage.getItem(EVENTS);

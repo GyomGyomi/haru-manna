@@ -47,7 +47,7 @@ export async function lesson(ctx, [id], before) {
     ${guide ? `<p class="where">${esc(passageLabel(index, id))}</p><p>${esc(guide.intro)}</p>` : ''}
     <p class="note">본문 ${verses.length}절, 읽는 데 약 ${minutes(texts.join('').length)}분</p></section>${foot('<button class="btn" data-act="begin">읽기 시작</button>')}`;
 
-  const groupHTML = (g) => `<div class="verses" tabindex="-1">${g.map((v) => `<p class="scripture${isNote(v.text) ? ' absent' : ''}"><sup aria-label="${v.n}절">${v.n}</sup>${markWords(v.text, words.get(refOf(v.n)))}</p>`).join('')}</div>`;
+  const groupHTML = (g) => `<div class="verses" tabindex="-1">${g.map((v) => `<p class="scripture${isNote(v.text) ? ' absent' : ''}" data-act="verse" data-ref="${refOf(v.n)}"><sup><button data-act="verse" aria-label="${v.n}절, 영어와 원문 보기">${v.n}</button></sup>${markWords(v.text, words.get(refOf(v.n)))}</p>`).join('')}</div>`;
 
   function say() {
     const g = groups[shown - 1];
@@ -63,7 +63,7 @@ export async function lesson(ctx, [id], before) {
 
   function begin() {
     stage = 'read';
-    root.innerHTML = `<article class="reading"><h1 class="reading-title">${esc(passageLabel(index, id))}</h1><div id="flow"></div></article>${foot('<button class="btn" data-act="more" id="more"></button>')}`;
+    root.innerHTML = `<article class="reading"><h1 class="reading-title">${esc(passageLabel(index, id))}</h1>${store.prefs.hint ? '<p class="note tip">낱말을 누르면 뜻을 찾고 영어와 원문을 볼 수 있어요.</p>' : ''}<div id="flow"></div></article>${foot('<button class="btn" data-act="more" id="more"></button>')}`;
     showListen();
     onVoicesReady(showListen);
     more();
@@ -150,7 +150,7 @@ export async function lesson(ctx, [id], before) {
     act: {
       begin,
       more,
-      word: (el) => openWord(index, el.dataset.id, id),
+      word: (el) => openWord(index, el.dataset.id, id, el.closest('[data-ref]').dataset.ref),
       listen(el) {
         listening = !listening;
         el.setAttribute('aria-pressed', String(listening));

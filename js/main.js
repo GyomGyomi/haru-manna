@@ -10,7 +10,7 @@ import { review } from './views/review.js';
 import { bible } from './views/bible.js';
 import { record } from './views/record.js';
 import { dict } from './views/dict.js';
-import { closeSheet } from './ui/sheet.js';
+import { closeSheet, tapVerse } from './ui/sheet.js';
 import { nest } from './views/nest.js';
 
 const app = document.getElementById('app');
@@ -74,7 +74,9 @@ async function render({ keepScroll = false } = {}) {
 
 app.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-act]');
-  if (el && !el.disabled) current?.act?.[el.dataset.act]?.(el, ev);
+  if (!el || el.disabled) return;
+  if (el.dataset.act === 'verse') tapVerse(ctx.index, el, ev); // 어느 화면에서든 절을 누르면 영어와 원문
+  else current?.act?.[el.dataset.act]?.(el, ev);
 });
 app.addEventListener('change', (ev) => {
   const el = ev.target.closest('[data-change]');
