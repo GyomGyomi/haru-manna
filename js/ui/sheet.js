@@ -6,6 +6,7 @@ import { cleanEnglish, originalLang, parseWords, searchLinks, stem, translate, w
 import { isNote, parsePassage, parseRef, refLabel } from '../core/passages.js';
 import { store } from '../store.js';
 import { esc, icon } from './dom.js';
+import { memoSection, openMemo } from './memo.js';
 
 /** 본문에 나오는 사전 낱말. 한 본문에서 처음 나올 때 한 번만 표시한다. → 구절 → [낱말 항목] */
 export function wordsIn(verses) {
@@ -39,10 +40,13 @@ export function markWords(text, entries = []) {
 export const linkRow = (links) => `<div class="links">${links.map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`).join('')}</div>`;
 
 export function closeSheet() {
-  document.querySelectorAll('.sheet[open]').forEach((d) => d.close());
+  document.querySelectorAll('.sheet[open]').forEach((d) => {
+    d.flush?.(); // 메모 창은 닫히기 전에 쓰던 글을 저장한다
+    d.close();
+  });
 }
 
-function open(html, act = {}) {
+export function openSheet(html, act = {}) {
   closeSheet();
   const d = document.createElement('dialog');
   d.className = 'sheet';
@@ -66,10 +70,10 @@ export function openWord(index, id, passage, ref) {
   const e = entryOf(id);
   const p = parsePassage(passage);
   const here = e.here.find((h) => h.ref.startsWith(`${p.book}.${p.chapter}.`));
-  open(`${head(e.word, `${KINDS[e.kind]}, 검토 전`)}
+  openSheet(`${head(e.word, `${KINDS[e.kind]}, 검토 전`)}
     <p class="gist">${esc(e.gist)}</p>${here ? `<p><strong>${esc(refLabel(index, here.ref))}</strong> ${esc(here.text)}</p>` : ''}
     <details><summary>더 알기</summary>${e.more.map((m) => `<p>${esc(m)}</p>`).join('')}</details>
-    ${linkRow(searchLinks('ko', e.word))}${ref ? '<button class="btn quiet small" data-do="verse">이 절의 영어와 원문 보기</button>' : ''}`, { verse: () => openVerse(index, ref) });
+    ${linkRow(searchLinks('ko', e.word))}${ref ? '<button class="btn quiet small" data-do="verse">이 절의 영어와 원문, 메모</button>' : ''}`, { verse: () => openVerse(index, ref) });
 }
 
 const LANG = { he: '히브리어 원문', el: '그리스어 원문' };
@@ -83,9 +87,9 @@ export async function openVerse(index, ref, pick = -1) {
   const words = { ko: text.split(/\s+/), en: [], org: [] };
   if (store.prefs.hint) store.setPref('hint', false);
 
-  const d = open(`${head(refLabel(index, ref))}
-    <section data-part="ko"><p class="scripture${isNote(text) ? ' absent' : ''}">${isNote(text) ? esc(text) : tokens(words.ko, 'ko')}</p></section>
-    <div id="sheet-more"><p class="note">영어와 원문을 불러오는 중이에요.</p></div>`, { pick: (el) => choose(el.dataset.kind, Number(el.dataset.i)) });
+  const d = openSheet(`${head(refLabel(index, ref))}
+    <section data-part="ko"><p class="scripture${isNote(text) ? ' absent' : ''}">${isNote(text) ? esc(text) : tokens(words.ko, 'ko')}</p></section>${memoSection(ref)}
+    <div id="sheet-more"><p class="note">영어와 원문을 불러오는 중이에요.</p></div>`, { memo: (el) => openMemo(index, { id: el.dataset.id, spot: ref }), pick: (el) => choose(el.dataset.kind, Number(el.dataset.i)) });
   const panel = document.createElement('div');
   panel.className = 'lookup';
   panel.setAttribute('aria-live', 'polite');

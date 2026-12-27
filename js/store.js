@@ -59,8 +59,12 @@ export const store = {
     }
   },
 
-  append(type, data) {
-    return this.save([...this.events, makeEvent(type, data)]);
+  /** after: 이 시각보다 늦은 기록으로 남긴다. 기기 시계가 뒤로 가도 고친 메모가 옛 글에 지지 않는다 */
+  append(type, data, after = 0) {
+    return this.appendAll([[type, data, after]]);
+  },
+  appendAll(list) {
+    return this.save([...this.events, ...list.map(([type, data, after = 0]) => makeEvent(type, data, new Date(Math.max(Date.now(), after + 1))))]);
   },
 
   /** 백업 불러오기. 이미 있는 기록은 건너뛰고 새 기록만 더한다. */

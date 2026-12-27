@@ -8,15 +8,17 @@ import { home } from './views/home.js';
 import { lesson } from './views/lesson.js';
 import { review } from './views/review.js';
 import { bible } from './views/bible.js';
+import { notes } from './views/notes.js';
 import { record } from './views/record.js';
 import { dict } from './views/dict.js';
 import { closeSheet, tapVerse } from './ui/sheet.js';
+import { markMemos, openMemo } from './ui/memo.js';
 import { nest } from './views/nest.js';
 
 const app = document.getElementById('app');
 const nav = document.getElementById('nav');
-const ROUTES = { '': home, start, read: lesson, review, bible, record, nest, dict };
-const TABS = [['', 'path', '길'], ['review', 'review', '복습'], ['bible', 'bible', '성경'], ['record', 'record', '기록']];
+const ROUTES = { '': home, start, read: lesson, review, bible, record, nest, dict, notes };
+const TABS = [['', 'path', '길'], ['review', 'review', '복습'], ['bible', 'bible', '성경'], ['notes', 'note', '노트'], ['record', 'record', '기록']];
 
 const ctx = {
   index: null,
@@ -76,8 +78,20 @@ app.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-act]');
   if (!el || el.disabled) return;
   if (el.dataset.act === 'verse') tapVerse(ctx.index, el, ev); // 어느 화면에서든 절을 누르면 영어와 원문
+  else if (el.dataset.act === 'memo') openMemo(ctx.index, el.dataset);
   else current?.act?.[el.dataset.act]?.(el, ev);
 });
+// 메모가 바뀌면 목록을 다시 그린다. 읽는 중이면 자리를 지키고 표시만 고친다
+let stale = false;
+const memoChanged = () => {
+  if (current?.full) return markMemos(app);
+  stale = !!document.querySelector('dialog[open]'); // 그사이 다른 창을 열었으면 그 창이 닫힌 뒤에 그린다
+  if (!stale) ctx.refresh();
+};
+document.addEventListener('memo-change', memoChanged);
+document.addEventListener('close', () => stale && memoChanged(), true);
+/** 읽는 중이거나 창을 열어 둔 때에는 화면을 멋대로 다시 그리지 않는다 */
+const busy = () => current?.full || !!document.querySelector('dialog[open]');
 app.addEventListener('change', (ev) => {
   const el = ev.target.closest('[data-change]');
   if (el) current?.act?.[el.dataset.change]?.(el, ev);
@@ -87,12 +101,12 @@ addEventListener('hashchange', () => render());
 addEventListener('storage', (ev) => {
   if (ev.key?.startsWith('haru-manna')) {
     store.init();
-    if (!current?.full) ctx.refresh();
+    if (!busy()) ctx.refresh();
   }
 });
 // 앱을 켜 둔 채 날이 바뀌면 새 하루로 다시 그린다
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && dayKey() !== shownDay && !current?.full) ctx.refresh();
+  if (!document.hidden && dayKey() !== shownDay && !busy()) ctx.refresh();
 });
 
 store.onError = () => toast('기록을 저장하지 못했어요. 브라우저 저장 공간이나 비공개 모드를 확인하세요');

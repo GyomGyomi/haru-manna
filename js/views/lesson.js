@@ -10,6 +10,7 @@ import { esc, icon, ask, eul } from '../ui/dom.js';
 import { scene, setLight, bird } from '../ui/scene.js';
 import { chime, speak, hush, canSpeak, onVoicesReady } from '../ui/sound.js';
 import { wordsIn, markWords, openWord } from '../ui/sheet.js';
+import { markMemos } from '../ui/memo.js';
 import { trek, trekTo } from '../ui/trek.js';
 import { nextPassage, passageTitle, weekRow } from './parts.js';
 import { earned } from './badges.js';
@@ -47,7 +48,7 @@ export async function lesson(ctx, [id], before) {
     ${guide ? `<p class="where">${esc(passageLabel(index, id))}</p><p>${esc(guide.intro)}</p>` : ''}
     <p class="note">본문 ${verses.length}절, 읽는 데 약 ${minutes(texts.join('').length)}분</p></section>${foot('<button class="btn" data-act="begin">읽기 시작</button>')}`;
 
-  const groupHTML = (g) => `<div class="verses" tabindex="-1">${g.map((v) => `<p class="scripture${isNote(v.text) ? ' absent' : ''}" data-act="verse" data-ref="${refOf(v.n)}"><sup><button data-act="verse" aria-label="${v.n}절, 영어와 원문 보기">${v.n}</button></sup>${markWords(v.text, words.get(refOf(v.n)))}</p>`).join('')}</div>`;
+  const groupHTML = (g) => `<div class="verses" tabindex="-1">${g.map((v) => `<p class="scripture${isNote(v.text) ? ' absent' : ''}" data-act="verse" data-ref="${refOf(v.n)}"><sup><button data-act="verse" aria-label="${v.n}절, 메모와 원문 보기">${v.n}</button></sup>${markWords(v.text, words.get(refOf(v.n)))}</p>`).join('')}</div>`;
 
   function say() {
     const g = groups[shown - 1];
@@ -63,7 +64,7 @@ export async function lesson(ctx, [id], before) {
 
   function begin() {
     stage = 'read';
-    root.innerHTML = `<article class="reading"><h1 class="reading-title">${esc(passageLabel(index, id))}</h1>${store.prefs.hint ? '<p class="note tip">낱말을 누르면 뜻을 찾고 영어와 원문을 볼 수 있어요.</p>' : ''}<div id="flow"></div></article>${foot('<button class="btn" data-act="more" id="more"></button>')}`;
+    root.innerHTML = `<article class="reading"><h1 class="reading-title">${esc(passageLabel(index, id))}</h1>${store.prefs.hint ? '<p class="note tip">낱말을 누르면 뜻과 원문을 보고 메모를 쓸 수 있어요.</p>' : ''}<div id="flow"></div></article>${foot('<button class="btn" data-act="more" id="more"></button>')}`;
     showListen();
     onVoicesReady(showListen);
     more();
@@ -74,6 +75,7 @@ export async function lesson(ctx, [id], before) {
     const flow = document.getElementById('flow');
     flow.lastElementChild?.classList.add('past');
     flow.insertAdjacentHTML('beforeend', groupHTML(groups[shown++]));
+    markMemos(flow);
     if (shown > 1) {
       trekTo(shown - 1);
       chime.step();
@@ -99,7 +101,7 @@ export async function lesson(ctx, [id], before) {
 
   function keep() {
     stage = 'keep';
-    root.innerHTML = `<section class="keep"><h1 tabindex="-1">마음에 남은 구절이 있나요?</h1><p>담아 두면 기록에 모이고, 며칠 뒤 복습에서 다시 만납니다.</p>
+    root.innerHTML = `<section class="keep"><h1 tabindex="-1">마음에 남은 구절이 있나요?</h1><p>담아 두면 노트에 모이고, 며칠 뒤 복습에서 다시 만납니다.</p>
       <div class="keep-list" role="group" aria-label="오늘 읽은 구절">${verses.filter((v) => !isNote(v.text)).map((v) => `<button class="keep-item scripture" data-act="choose" data-ref="${v.ref}" aria-pressed="false"><sup aria-label="${v.n}절">${v.n}</sup>${esc(v.text)}</button>`).join('')}</div>
       </section>${foot(`<label class="note-field" id="note-field" hidden><span>한 줄 남기기 (선택)</span><textarea id="note" rows="2" maxlength="${NOTE_MAX}"></textarea></label>
       <button class="btn quiet" data-act="save" id="save">건너뛰기</button>`)}`;
@@ -131,7 +133,7 @@ export async function lesson(ctx, [id], before) {
       <div class="done-body"><h1 tabindex="-1">${title}</h1>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}
       ${gifts.map((g, i) => `<div class="gift" style="--i:${i}"><img src="${ART[g.id].src}" alt=""><p><strong>${g.name}</strong><span>둥지에 들어왔어요</span></p><button class="btn small" data-act="wear" data-id="${g.id}">입히기</button></div>`).join('')}
       ${badges.map((b) => `<p class="badge-line"><span class="wafer" aria-hidden="true">${icon('check')}</span><span><strong>${esc(b.name)}</strong> ${esc(b.desc)}</span></p>`).join('')}
-      ${weekRow(after)}<a class="btn" href="#/">길로 돌아가기</a>${next ? `<a class="btn quiet" href="#/read/${next}">하나 더 읽기</a>` : ''}</div></main>`);
+      ${weekRow(after)}<a class="btn" href="#/">길로 돌아가기</a><button class="btn quiet" data-act="memo" data-spot="${id}">읽은 본문에 메모 쓰기</button>${next ? `<a class="btn quiet" href="#/read/${next}">하나 더 읽기</a>` : ''}</div></main>`);
     scrollTo(0, 0);
     document.querySelector('.done h1').focus({ preventScroll: true });
     chime.done();

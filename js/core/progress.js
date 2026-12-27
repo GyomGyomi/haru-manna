@@ -43,6 +43,7 @@ export function reduce(events, today) {
     verses: new Map(), // "권.장" → 읽은 절 번호 집합
     kept: new Map(), // 구절 → { note, day }
     cards: new Map(), // 담은 구절의 복습 일정 → { box, due }
+    memos: new Map(), // 메모 id → { id, text, spots, tags, pin, made, day, ts }
     worn: {}, // 자리 → 입은 물건 id
     lessons: 0, reviews: 0, lastPassage: null,
   };
@@ -66,6 +67,10 @@ export function reduce(events, today) {
     } else if (e.type === 'unkeep') {
       s.kept.delete(e.ref);
       s.cards.delete(e.ref);
+    } else if (e.type === 'memo') {
+      s.memos.set(e.memo, { id: e.memo, text: e.text, spots: e.spots, tags: e.tags, pin: e.pin, made: e.made, day: e.day, ts: e.ts });
+    } else if (e.type === 'unmemo') {
+      s.memos.delete(e.memo);
     } else if (e.type === 'wear') {
       s.worn[e.slot] = e.item;
     } else if (e.type === 'review') {

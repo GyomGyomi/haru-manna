@@ -16,6 +16,8 @@ const PATHS = {
   sound: '<path d="M4 9.5v5h3.5L13 19V5L7.5 9.5z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
   share: '<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>',
   nest: '<path d="M3 12h18c0 5-4 8-9 8s-9-3-9-8z"/><path d="M6 16l12-2M7 12c0-5 2-8 5-8s5 3 5 8"/>',
+  note: '<path d="M19 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7"/><path d="M10 14l1-4 8-8 3 3-8 8z"/>',
+  pin: '<path d="M8 3h8l-1 7 3 4H6l3-4z"/><path d="M12 14v7"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/>',
 };
 export const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]}</svg>`;
@@ -45,6 +47,22 @@ export function ask({ title, body, yes, no }) {
   });
 }
 
+/** 한 줄 묻는 창. 그만두면 null */
+export function askText({ title, label, value, max, yes, no }) {
+  return new Promise((resolve) => {
+    const d = document.createElement('dialog');
+    d.className = 'dialog';
+    d.innerHTML = `<form method="dialog"><h2>${esc(title)}</h2><label><span>${esc(label)}</span><input type="text" value="${esc(value)}" maxlength="${max}" autocomplete="off" autofocus></label>
+      <div class="dialog-actions"><button class="btn" value="yes">${esc(yes)}</button><button class="btn quiet" value="no">${esc(no)}</button></div></form>`;
+    d.addEventListener('close', () => {
+      d.remove();
+      resolve(d.returnValue === 'yes' ? d.querySelector('input').value : null);
+    });
+    document.body.append(d);
+    d.showModal();
+  });
+}
+
 export function download(name, type, text) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
@@ -54,7 +72,7 @@ export function download(name, type, text) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export async function shareText(text) {
+export async function shareText(text, copied = '구절을 복사했어요') {
   if (navigator.share) {
     try {
       await navigator.share({ text });
@@ -63,8 +81,8 @@ export async function shareText(text) {
   }
   try {
     await navigator.clipboard.writeText(text);
-    toast('구절을 복사했어요');
+    toast(copied);
   } catch {
-    toast('복사하지 못했어요. 구절을 길게 눌러 직접 복사하세요');
+    toast('복사하지 못했어요. 글을 길게 눌러 직접 복사하세요');
   }
 }
