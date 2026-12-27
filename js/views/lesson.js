@@ -1,16 +1,20 @@
 import { store } from '../store.js';
 import { loadBook } from '../bible.js';
 import { authoredFor, courseOf } from '../courses.js';
-import { parsePassage, passageLabel, groupVerses, minutes, wordPool, isNote } from '../core/passages.js';
-import { buildQuiz, seededRandom } from '../core/quiz.js';
+import { parsePassage, passageLabel, groupVerses, minutes, isNote } from '../core/passages.js';
+import { ART } from '../art.js';
+import { itemOf, outfit, ownedItems } from '../core/items.js';
 import { daylight } from '../core/progress.js';
 import { NOTE_MAX } from '../core/events.js';
 import { esc, icon, ask, eul } from '../ui/dom.js';
 import { scene, setLight, bird } from '../ui/scene.js';
 import { chime, speak, hush, canSpeak, onVoicesReady } from '../ui/sound.js';
-import { exercise } from './exercise.js';
+import { trek, trekTo } from '../ui/trek.js';
 import { nextPassage, passageTitle, weekRow } from './parts.js';
 import { earned } from './badges.js';
+
+/** 완료 화면에 한 번 내리는 만나 */
+const mannaFall = () => `<div class="manna" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i style="left:${(i * 37 + 5) % 100}%;--d:${((i * 7) % 16) * 0.09}s"></i>`).join('')}</div>`;
 
 export async function lesson(ctx, [id], before) {
   const { index } = ctx;
@@ -24,29 +28,19 @@ export async function lesson(ctx, [id], before) {
   const verses = texts.map((text, i) => ({ ref: `${p.book}.${p.chapter}.${p.start + i}`, n: p.start + i, text }));
   const groups = groupVerses(texts, p.start);
   const guide = authoredFor(id);
-  const quiz = buildQuiz({ verses, pool: wordPool(book, p.chapter), authored: guide?.q, rand: seededRandom(`${id}/${Date.now()}`) });
-  const total = groups.length + quiz.length + 1;
+  const worn = outfit(before, ART);
 
   let stage = 'intro';
   let shown = 0;
   let listening = false;
-  let solved = 0;
-  let onKey = null;
-  const queue = quiz.map((q) => ({ q, retry: false }));
-  const missed = [];
   let root;
 
   const frame = (inner) => `<div class="lesson"><header class="lesson-head"><button class="round" data-act="close" aria-label="본문 닫기">${icon('close')}</button>
-    <div class="bar" role="progressbar" aria-label="이번 본문 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fill"></i></div>
+    ${trek(groups.length, worn, '이번 본문 진행')}
     <button class="round" id="listen" data-act="listen" aria-label="소리로 듣기" aria-pressed="false" hidden>${icon('sound')}</button></header><main id="stage">${inner}</main></div>`;
-  const setBar = (n) => {
-    const pct = Math.round((n / total) * 100);
-    document.getElementById('fill').style.width = `${pct}%`;
-    document.querySelector('.lesson-head .bar').setAttribute('aria-valuenow', pct);
-  };
   const foot = (html) => `<footer class="foot"><div class="foot-in">${html}</div></footer>`;
 
-  const intro = () => `<section class="intro">${bird('awake')}<h1>${esc(passageTitle(index, id))}</h1>
+  const intro = () => `<section class="intro">${bird('awake', worn)}<h1>${esc(passageTitle(index, id))}</h1>
     ${guide ? `<p class="where">${esc(passageLabel(index, id))}</p><p>${esc(guide.intro)}</p>` : ''}
     <p class="note">본문 ${verses.length}절, 읽는 데 약 ${minutes(texts.join('').length)}분</p></section>${foot('<button class="btn" data-act="begin">읽기 시작</button>')}`;
 
@@ -77,7 +71,10 @@ export async function lesson(ctx, [id], before) {
     const flow = document.getElementById('flow');
     flow.lastElementChild?.classList.add('past');
     flow.insertAdjacentHTML('beforeend', groupHTML(groups[shown++]));
-    setBar(shown);
+    if (shown > 1) {
+      trekTo(shown - 1);
+      chime.step();
+    }
     document.getElementById('more').textContent = shown < groups.length ? '계속' : '다 읽었어요';
     if (shown > 1) {
       const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -90,48 +87,28 @@ export async function lesson(ctx, [id], before) {
   function finishReading() {
     hush();
     listening = false;
-    store.append('read', { passage: id }); // 읽은 순간 오늘 기록이 남는다. 문제는 그다음이다
-    stage = 'quiz';
+    store.append('read', { passage: id }); // 읽은 순간 오늘 기록이 남는다
+    trekTo(groups.length);
+    chime.step();
+    keep();
     showListen();
-    ask1();
-  }
-
-  function ask1() {
-    scrollTo(0, 0);
-    if (!queue.length) {
-      store.append('quiz', { passage: id, missed });
-      return keep();
-    }
-    const { q, retry } = queue.shift();
-    const ui = exercise(root, q, index, {
-      retry,
-      onDone(ok) {
-        if (ok) solved++;
-        else {
-          if (!missed.includes(q.ref)) missed.push(q.ref);
-          queue.push({ q, retry: true });
-        }
-        setBar(groups.length + solved);
-        ask1();
-      },
-    });
-    onKey = ui.key;
   }
 
   function keep() {
     stage = 'keep';
-    onKey = null;
     root.innerHTML = `<section class="keep"><h1 tabindex="-1">마음에 남은 구절이 있나요?</h1><p>담아 두면 기록에 모이고, 며칠 뒤 복습에서 다시 만납니다.</p>
       <div class="keep-list" role="group" aria-label="오늘 읽은 구절">${verses.filter((v) => !isNote(v.text)).map((v) => `<button class="keep-item scripture" data-act="choose" data-ref="${v.ref}" aria-pressed="false"><sup aria-label="${v.n}절">${v.n}</sup>${esc(v.text)}</button>`).join('')}</div>
       </section>${foot(`<label class="note-field" id="note-field" hidden><span>한 줄 남기기 (선택)</span><textarea id="note" rows="2" maxlength="${NOTE_MAX}"></textarea></label>
       <button class="btn quiet" data-act="save" id="save">건너뛰기</button>`)}`;
     root.querySelector('h1').focus({ preventScroll: true });
-    scrollTo(0, 0);
+    // 부드럽게 내려가던 중이면 한 번으로는 멈추지 않아서 다음 장면에서 다시 올린다
+    const top = () => scrollTo({ top: 0, behavior: 'instant' });
+    top();
+    requestAnimationFrame(() => requestAnimationFrame(top));
   }
 
   function done() {
     stage = 'done';
-    setBar(total);
     const after = store.state();
     const next = nextPassage(after, index);
     const left = after.goal - after.todayCount;
@@ -142,16 +119,20 @@ export async function lesson(ctx, [id], before) {
       firstToday ? (after.streak === 1 ? '연속 기록이 시작됐어요.' : `${after.streak}일째 이어 읽고 있어요.`) : '',
       left > 0 ? `${left}개 더 읽으면 오늘 목표를 채웁니다.` : '',
       after.spare > before.spare ? '여분 만나를 하나 얻었어요. 하루 빠져도 연속 기록을 지켜 줍니다.' : '',
-      missed.length ? `놓친 구절 ${missed.length}개는 내일 복습에서 다시 만나요.` : '',
       !next && nextPassage(before, index) ? `${eul(courseOf(after.course).title)} 끝까지 걸었어요!` : '',
     ].filter(Boolean);
-    ctx.paint(`<main class="done"><div class="sky tall">${scene(daylight(before), left <= 0 ? 'happy' : 'awake')}</div>
+    const had = ownedItems(before);
+    const gifts = ownedItems(after).filter((i) => ART[i.id] && !had.includes(i));
+    const mood = left <= 0 ? 'happy' : 'awake';
+    ctx.paint(`<main class="done"><div class="sky tall"><div id="done-sky">${scene(daylight(before), mood, worn)}</div>${mannaFall()}</div>
       <div class="done-body"><h1 tabindex="-1">${title}</h1>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}
+      ${gifts.map((g, i) => `<div class="gift" style="--i:${i}"><img src="${ART[g.id].src}" alt=""><p><strong>${g.name}</strong><span>둥지에 들어왔어요</span></p><button class="btn small" data-act="wear" data-id="${g.id}">입히기</button></div>`).join('')}
       ${badges.map((b) => `<p class="badge-line"><span class="wafer" aria-hidden="true">${icon('check')}</span><span><strong>${esc(b.name)}</strong> ${esc(b.desc)}</span></p>`).join('')}
       ${weekRow(after)}<a class="btn" href="#/">길로 돌아가기</a>${next ? `<a class="btn quiet" href="#/read/${next}">하나 더 읽기</a>` : ''}</div></main>`);
     scrollTo(0, 0);
     document.querySelector('.done h1').focus({ preventScroll: true });
     chime.done();
+    if (gifts.length) setTimeout(chime.gift, 1300);
     const sky = document.querySelector('.scene');
     sky.getBoundingClientRect();
     requestAnimationFrame(() => setLight(sky, daylight(after)));
@@ -163,7 +144,6 @@ export async function lesson(ctx, [id], before) {
     html: frame(intro()),
     mount: () => { root = document.getElementById('stage'); },
     leave: () => { listening = false; hush(); },
-    key: (ev) => onKey?.(ev),
     act: {
       begin,
       more,
@@ -187,14 +167,20 @@ export async function lesson(ctx, [id], before) {
         if (ref) store.append('keep', note ? { ref, note } : { ref });
         done();
       },
+      wear(el) {
+        const item = itemOf(el.dataset.id);
+        store.append('wear', { slot: item.slot, item: item.id });
+        const now = store.state();
+        document.getElementById('done-sky').innerHTML = scene(daylight(now), now.todayCount >= now.goal ? 'happy' : 'awake', outfit(now, ART));
+        document.querySelector('#done-sky .body').classList.add('pop');
+        chime.step();
+        el.textContent = '입혔어요';
+        el.disabled = true;
+      },
       async close() {
         if (stage === 'read' && shown > 1) {
           const leave = await ask({ title: '여기서 멈출까요?', body: '끝까지 읽어야 오늘 기록이 남습니다.', yes: '나가기', no: '계속 읽기' });
           if (!leave) return;
-        } else if (stage === 'quiz') {
-          const leave = await ask({ title: '문제를 그만 풀까요?', body: '읽은 기록은 이미 저장됐어요.', yes: '나가기', no: '계속 풀기' });
-          if (!leave) return;
-          if (missed.length) store.append('quiz', { passage: id, missed });
         }
         ctx.go('');
       },

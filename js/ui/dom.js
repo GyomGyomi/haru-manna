@@ -15,6 +15,7 @@ const PATHS = {
   check: '<path d="M4 12.5l5.5 5.5L20 6.5"/>',
   sound: '<path d="M4 9.5v5h3.5L13 19V5L7.5 9.5z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
   share: '<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>',
+  nest: '<path d="M3 12h18c0 5-4 8-9 8s-9-3-9-8z"/><path d="M6 16l12-2M7 12c0-5 2-8 5-8s5 3 5 8"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/>',
 };
 export const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]}</svg>`;

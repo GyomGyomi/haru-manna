@@ -42,13 +42,11 @@ export function reduce(events, today) {
     readDays: new Map(), // 날짜 → 그날 읽은 본문 수
     verses: new Map(), // "권.장" → 읽은 절 번호 집합
     kept: new Map(), // 구절 → { note, day }
-    cards: new Map(), // 구절 → { box, due, kept, missed }
+    cards: new Map(), // 담은 구절의 복습 일정 → { box, due }
+    worn: {}, // 자리 → 입은 물건 id
     lessons: 0, reviews: 0, lastPassage: null,
   };
-  const card = (ref, day) => {
-    if (!s.cards.has(ref)) s.cards.set(ref, { box: 0, due: addDays(day, INTERVALS[0]), kept: false, missed: false });
-    return s.cards.get(ref);
-  };
+  // 'quiz'는 문제 풀기가 있던 때의 기록이다. 지우지 않고 지나친다
   for (const e of events) {
     if (e.type === 'setup') {
       s.course = e.course;
@@ -62,32 +60,21 @@ export function reduce(events, today) {
       s.readDays.set(e.day, (s.readDays.get(e.day) ?? 0) + 1);
       s.lessons++;
       s.lastPassage = e.passage;
-    } else if (e.type === 'quiz') {
-      for (const ref of e.missed) {
-        const c = card(ref, e.day);
-        c.missed = true;
-        c.box = 0;
-        c.due = addDays(e.day, INTERVALS[0]);
-      }
     } else if (e.type === 'keep') {
       s.kept.set(e.ref, { note: e.note ?? '', day: e.day });
-      card(e.ref, e.day).kept = true;
+      if (!s.cards.has(e.ref)) s.cards.set(e.ref, { box: 0, due: addDays(e.day, INTERVALS[0]) });
     } else if (e.type === 'unkeep') {
       s.kept.delete(e.ref);
-      const c = s.cards.get(e.ref);
-      if (c) {
-        c.kept = false;
-        if (!c.missed) s.cards.delete(e.ref);
-      }
+      s.cards.delete(e.ref);
+    } else if (e.type === 'wear') {
+      s.worn[e.slot] = e.item;
     } else if (e.type === 'review') {
       const c = s.cards.get(e.ref);
       if (!c) continue;
       s.reviews++;
       if (!e.ok) c.box = 0;
       else if (++c.box >= INTERVALS.length) {
-        // 다섯 번을 다 기억해 냈으면 복습을 마친다. 담은 구절은 계속 남는다.
-        c.due = null;
-        c.missed = false;
+        c.due = null; // 다섯 번을 다 기억해 냈으면 복습을 마친다. 담은 구절은 계속 남는다
         continue;
       }
       c.due = addDays(e.day, INTERVALS[c.box]);

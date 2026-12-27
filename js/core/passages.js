@@ -63,9 +63,6 @@ export function refLabel(index, ref) {
 
 export const minutes = (chars) => Math.max(1, Math.round(chars / CHARS_PER_MIN));
 
-/** 빈칸 보기를 뽑을 구절들. 짧은 장도 있어서 앞뒤 장까지 본다. */
-export const wordPool = (chapters, chapter) => chapters.slice(Math.max(0, chapter - 2), chapter + 1).flat();
-
 /** 읽기 화면에서 한 번에 여는 묶음. 3절 안팎, 너무 길지 않게. */
 export function groupVerses(verses, start) {
   const groups = [];

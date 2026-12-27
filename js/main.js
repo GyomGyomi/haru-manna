@@ -9,10 +9,11 @@ import { lesson } from './views/lesson.js';
 import { review } from './views/review.js';
 import { bible } from './views/bible.js';
 import { record } from './views/record.js';
+import { nest } from './views/nest.js';
 
 const app = document.getElementById('app');
 const nav = document.getElementById('nav');
-const ROUTES = { '': home, start, read: lesson, review, bible, record };
+const ROUTES = { '': home, start, read: lesson, review, bible, record, nest };
 const TABS = [['', 'path', '길'], ['review', 'review', '복습'], ['bible', 'bible', '성경'], ['record', 'record', '기록']];
 
 const ctx = {

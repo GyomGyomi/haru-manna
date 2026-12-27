@@ -10,7 +10,7 @@ export function start(ctx, _params, state) {
 
   const steps = [
     () => `<h1>하루치만큼, 매일</h1>
-      <p>광야의 만나는 매일 아침 그날 먹을 만큼만 내렸습니다. 성경도 하루 한 토막씩 읽어 보세요. 하나에 약 3분이면 됩니다.</p>
+      <p>광야의 만나는 매일 아침 그날 먹을 만큼만 내렸습니다. 성경도 하루 한 토막씩 읽어 보세요. 하나에 약 2분이면 됩니다.</p>
       <p>읽으면 해가 뜹니다. 못 읽은 날이 있어도 밀린 숙제는 쌓이지 않습니다.</p>
       <button class="btn" data-act="next">시작하기</button>
       <label class="textlink">다른 기기의 기록 불러오기<input class="sr" type="file" accept="application/json,.json" data-change="restore"></label>`,

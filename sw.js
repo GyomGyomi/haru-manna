@@ -1,18 +1,20 @@
+importScripts('art-files.js'); // 꾸미기 그림 목록 ART_FILES
+
 // 오프라인 지원. 본문은 설치할 때 모두 저장하고, 화면 파일은 새 버전을 먼저 찾는다.
-const SHELL = 'manna-shell-2';
+const SHELL = 'manna-shell-3';
 const BIBLE = 'manna-bible-1'; // 본문 데이터(app/data)를 다시 만들면 숫자를 올린다
 const FONTS = 'manna-fonts-1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'icons/icon-192.png', 'icons/icon-512.png',
   'img/bird-awake.webp', 'img/bird-happy.webp', 'img/bird-sleep.webp',
-  'js/main.js', 'js/store.js', 'js/bible.js', 'js/courses.js',
-  'js/core/day.js', 'js/core/events.js', 'js/core/passages.js', 'js/core/progress.js', 'js/core/quiz.js',
-  'js/ui/dom.js', 'js/ui/scene.js', 'js/ui/sound.js',
-  'js/views/badges.js', 'js/views/bible.js', 'js/views/exercise.js', 'js/views/home.js', 'js/views/lesson.js', 'js/views/parts.js', 'js/views/record.js', 'js/views/review.js', 'js/views/start.js'];
+  'art-files.js', 'js/art.js', 'js/main.js', 'js/store.js', 'js/bible.js', 'js/courses.js',
+  'js/core/day.js', 'js/core/events.js', 'js/core/items.js', 'js/core/passages.js', 'js/core/progress.js',
+  'js/ui/dom.js', 'js/ui/scene.js', 'js/ui/sound.js', 'js/ui/trek.js',
+  'js/views/badges.js', 'js/views/bible.js', 'js/views/home.js', 'js/views/lesson.js', 'js/views/nest.js', 'js/views/parts.js', 'js/views/record.js', 'js/views/review.js', 'js/views/start.js'];
 const DATA = ['data/index.json', ...Array.from({ length: 66 }, (_, i) => `data/books/${i + 1}.json`)];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(Promise.all([
-    caches.open(SHELL).then((c) => c.addAll(FILES)),
+    caches.open(SHELL).then((c) => c.addAll([...FILES, ...self.ART_FILES])),
     caches.open(BIBLE).then((c) => c.addAll(DATA)),
   ]).then(() => self.skipWaiting()));
 });

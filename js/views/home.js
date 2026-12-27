@@ -3,6 +3,8 @@ import { daylight, isPassageDone } from '../core/progress.js';
 import { passageLabel, parsePassage, minutes } from '../core/passages.js';
 import { esc, icon, eul } from '../ui/dom.js';
 import { scene } from '../ui/scene.js';
+import { ART } from '../art.js';
+import { ITEMS, outfit, ownedItems } from '../core/items.js';
 import { nextPassage, passageTitle, weekRow } from './parts.js';
 import { authoredFor } from '../courses.js';
 
@@ -59,9 +61,10 @@ export function home(ctx, _params, state) {
   return {
     tab: '',
     html: `<main class="home">
-      <header class="sky ${light > 0.6 ? 'is-day' : ''}">${scene(light, mood)}
+      <header class="sky ${light > 0.6 ? 'is-day' : ''}">${scene(light, mood, outfit(state, ART))}
         <div class="sky-text"><p class="streak"><strong>${state.streak}</strong>일 연속</p>
-        <p class="spare" title="6일 읽을 때마다 하나, 최대 2개. 빠진 날을 자동으로 메웁니다">여분 만나 ${state.spare}개</p></div></header>
+        <p class="spare" title="6일 읽을 때마다 하나, 최대 2개. 빠진 날을 자동으로 메웁니다">여분 만나 ${state.spare}개</p></div>
+        <div class="sky-foot"><a class="nest-link" href="#/nest">${icon('nest')}둥지 <span>${ownedItems(state).length}/${ITEMS.length}</span></a></div></header>
       <div class="page">
         <section class="today"><h1>${title}</h1><p>${sub}</p>${coveredNote ? '<p class="note">빠진 날은 여분 만나로 메웠어요. 연속 기록은 그대로입니다.</p>' : ''}
         ${next ? `<a class="btn start-btn" href="#/read/${next}"><span>${esc(passageTitle(index, next))}</span><small>${authoredFor(next) ? `${esc(passageLabel(index, next))}, ` : ''}읽는 데 약 ${minutes(chars(index, next))}분</small></a>`
@@ -74,5 +77,6 @@ export function home(ctx, _params, state) {
           ${units.slice(at + 1, at + 1 + FUTURE_UNITS).map((u) => unitBlock(u, false)).join('')}
           ${rest > 0 ? `<p class="note">이어서 구간 ${rest}개가 더 있어요. 다른 곳은 <a href="#/bible">성경</a>에서 바로 읽을 수 있습니다.</p>` : ''}
         </section></div></main>`,
+    act: { nest: () => ctx.go('nest') },
   };
 }

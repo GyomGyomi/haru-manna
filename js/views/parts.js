@@ -7,7 +7,7 @@ import { passageLabel } from '../core/passages.js';
 import { esc, eul } from '../ui/dom.js';
 
 export const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-const GOAL_TEXT = { 1: ['하루 하나', '약 3분'], 2: ['하루 둘', '약 6분'], 3: ['하루 셋', '약 9분'], 5: ['하루 다섯', '약 15분'] };
+const GOAL_TEXT = { 1: ['하루 하나', '약 2분'], 2: ['하루 둘', '약 4분'], 3: ['하루 셋', '약 6분'], 5: ['하루 다섯', '약 10분'] };
 
 /** 여정에서 다음에 읽을 본문. 다 읽었으면 null */
 export function nextPassage(state, index) {

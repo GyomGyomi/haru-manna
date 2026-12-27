@@ -22,6 +22,7 @@ const SHAPES = {
   quiz: (e) => isPassage(e.passage) && isRefs(e.missed),
   keep: (e) => isRef(e.ref) && (e.note === undefined || (typeof e.note === 'string' && e.note.length <= NOTE_MAX)),
   unkeep: (e) => isRef(e.ref),
+  wear: (e) => ['head', 'neck', 'side', 'bg'].includes(e.slot) && (e.item === null || (typeof e.item === 'string' && /^[a-z-]{2,30}$/.test(e.item))),
   review: (e) => isRef(e.ref) && typeof e.ok === 'boolean',
 };
 

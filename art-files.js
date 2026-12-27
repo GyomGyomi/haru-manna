@@ -1,0 +1,2 @@
+// scripts/make-items.py가 만든 파일. 오프라인 저장 목록
+self.ART_FILES = ["img/items/ark.svg", "img/items/bg-ladder-night-night.svg", "img/items/bg-ladder-night.svg", "img/items/bg-red-sea-night.svg", "img/items/bg-red-sea.svg", "img/items/fish-hat.svg", "img/items/flower-crown.svg", "img/items/lamb.svg", "img/items/lion-cub.svg", "img/items/manna-basket.svg", "img/items/ribbon.svg", "img/items/scarf-honey.svg", "img/items/shepherd-scarf.svg", "img/items/sprout-pin.svg"];
