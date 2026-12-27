@@ -4,7 +4,7 @@ import { parseRef, wordPool } from '../core/passages.js';
 import { buildReview, seededRandom } from '../core/quiz.js';
 import { diffDays } from '../core/day.js';
 import { icon } from '../ui/dom.js';
-import { quail } from '../ui/scene.js';
+import { bird } from '../ui/scene.js';
 import { exercise } from './exercise.js';
 
 const PER_SESSION = 8;
@@ -18,7 +18,7 @@ export async function review(ctx, [mode], state) {
     : waiting.length
       ? `<h1>오늘 복습은 없어요</h1><p>${waiting.length}개 구절이 기다리고 있고, 가장 가까운 것은 ${diffDays(state.today, waiting[0]) === 1 ? '내일' : `${diffDays(state.today, waiting[0])}일 뒤`}에 돌아옵니다.</p><a class="btn" href="#/">길로 가기</a>`
       : `<h1>아직 복습할 구절이 없어요</h1><p>본문을 읽고 구절을 담거나 문제를 놓치면 다음 날 여기로 옵니다.</p><a class="btn" href="#/">길로 가기</a>`;
-  return { tab: 'review', title: '복습', html: `<main class="page narrow empty">${quail(n ? 'awake' : 'sleep', 'big')}${body}</main>` };
+  return { tab: 'review', title: '복습', html: `<main class="page narrow empty">${bird(n ? 'awake' : 'sleep')}${body}</main>` };
 }
 
 async function session(ctx, state) {
@@ -43,7 +43,7 @@ async function session(ctx, state) {
     if (!queue.length) {
       onKey = null;
       const left = store.state().due.length;
-      return ctx.paint(`<main class="page narrow empty">${quail('happy', 'big')}<h1 tabindex="-1">복습을 마쳤어요</h1><p>${total}개 가운데 ${firstTry}개를 한 번에 떠올렸어요.</p>
+      return ctx.paint(`<main class="page narrow empty">${bird('happy')}<h1 tabindex="-1">복습을 마쳤어요</h1><p>${total}개 가운데 ${firstTry}개를 한 번에 떠올렸어요.</p>
         ${left ? `<a class="btn" href="#/review">남은 ${left}개 보기</a><a class="btn quiet" href="#/">길로 가기</a>` : '<a class="btn" href="#/">길로 가기</a>'}</main>`);
     }
     const { q, retry } = queue.shift();

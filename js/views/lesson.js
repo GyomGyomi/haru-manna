@@ -6,7 +6,7 @@ import { buildQuiz, seededRandom } from '../core/quiz.js';
 import { daylight } from '../core/progress.js';
 import { NOTE_MAX } from '../core/events.js';
 import { esc, icon, ask, eul } from '../ui/dom.js';
-import { scene, setLight, quail } from '../ui/scene.js';
+import { scene, setLight, bird } from '../ui/scene.js';
 import { chime, speak, hush, canSpeak, onVoicesReady } from '../ui/sound.js';
 import { exercise } from './exercise.js';
 import { nextPassage, passageTitle, weekRow } from './parts.js';
@@ -46,7 +46,7 @@ export async function lesson(ctx, [id], before) {
   };
   const foot = (html) => `<footer class="foot"><div class="foot-in">${html}</div></footer>`;
 
-  const intro = () => `<section class="intro">${quail('awake', 'big')}<h1>${esc(passageTitle(index, id))}</h1>
+  const intro = () => `<section class="intro">${bird('awake')}<h1>${esc(passageTitle(index, id))}</h1>
     ${guide ? `<p class="where">${esc(passageLabel(index, id))}</p><p>${esc(guide.intro)}</p>` : ''}
     <p class="note">본문 ${verses.length}절, 읽는 데 약 ${minutes(texts.join('').length)}분</p></section>${foot('<button class="btn" data-act="begin">읽기 시작</button>')}`;
 
