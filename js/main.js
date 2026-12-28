@@ -84,6 +84,7 @@ app.addEventListener('click', (ev) => {
 // 메모가 바뀌면 목록을 다시 그린다. 읽는 중이면 자리를 지키고 표시만 고친다
 let stale = false;
 const memoChanged = () => {
+  if (current?.memoChanged) return current.memoChanged();
   if (current?.full) return markMemos(app);
   stale = !!document.querySelector('dialog[open]'); // 그사이 다른 창을 열었으면 그 창이 닫힌 뒤에 그린다
   if (!stale) ctx.refresh();
@@ -102,6 +103,7 @@ addEventListener('storage', (ev) => {
   if (ev.key?.startsWith('haru-manna')) {
     store.init();
     if (!busy()) ctx.refresh();
+    else current?.sync?.(); // 다른 탭에서 고친 다이어리
   }
 });
 // 앱을 켜 둔 채 날이 바뀌면 새 하루로 다시 그린다

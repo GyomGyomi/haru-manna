@@ -44,6 +44,7 @@ export function reduce(events, today) {
     kept: new Map(), // 구절 → { note, day }
     cards: new Map(), // 담은 구절의 복습 일정 → { box, due }
     memos: new Map(), // 메모 id → { id, text, spots, tags, pin, made, day, ts }
+    diaries: new Map(), // 다이어리 id → { id, look, pieces, made, day, ts }
     worn: {}, // 자리 → 입은 물건 id
     lessons: 0, reviews: 0, lastPassage: null,
   };
@@ -71,6 +72,10 @@ export function reduce(events, today) {
       s.memos.set(e.memo, { id: e.memo, text: e.text, spots: e.spots, tags: e.tags, pin: e.pin, made: e.made, day: e.day, ts: e.ts });
     } else if (e.type === 'unmemo') {
       s.memos.delete(e.memo);
+    } else if (e.type === 'diary') {
+      s.diaries.set(e.diary, { id: e.diary, look: e.look, pieces: e.pieces, made: e.made, day: e.day, ts: e.ts });
+    } else if (e.type === 'undiary') {
+      s.diaries.delete(e.diary);
     } else if (e.type === 'wear') {
       s.worn[e.slot] = e.item;
     } else if (e.type === 'review') {

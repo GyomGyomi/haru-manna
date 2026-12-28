@@ -51,7 +51,8 @@ export function tagCounts(memos) {
 }
 
 const flat = (s) => s.replace(/\s/g, '').toLowerCase();
-const place = (m) => {
+/** 성경에서의 차례. 구절이 없으면 맨 뒤 */
+export const place = (m) => {
   const p = m.spots.length ? parseRef(m.spots[0]) ?? parsePassage(m.spots[0]) : null;
   return p ? p.book * 1e6 + p.chapter * 1e3 + (p.verse ?? p.start) : Infinity;
 };

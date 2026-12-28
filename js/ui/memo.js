@@ -55,7 +55,7 @@ export function openMemo(index, { id, spot, tag } = {}) {
     },
     share: () => (memo.text.trim() ? shareText(memoText(index, memo), '메모를 복사했어요') : toast('아직 적은 글이 없어요')),
     async remove() {
-      if (memo.text.trim() && !(await ask({ title: '이 메모를 지울까요?', body: '지운 메모는 되살릴 수 없습니다.', yes: '지우기', no: '그대로 두기' }))) return;
+      if (memo.text.trim() && !(await ask({ title: '이 메모를 지울까요?', body: [...store.state().diaries.values()].some((x) => x.pieces.some((b) => b.memo === memo.id)) ? '다이어리에 넣은 것도 함께 사라지고, 되살릴 수 없습니다.' : '지운 메모는 되살릴 수 없습니다.', yes: '지우기', no: '그대로 두기' }))) return;
       drop();
       d.close();
     },

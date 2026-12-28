@@ -1,19 +1,21 @@
-// 노트: 메모와 담은 구절을 모아 보고 정리한다
+// 노트: 메모와 담은 구절을 모아 보고 정리한다. 다이어리는 diary.js
 import { store } from '../store.js';
 import { loadBook } from '../bible.js';
+import { dateLabel } from '../core/day.js';
+import { gather } from '../core/diary.js';
+import { newId } from '../core/events.js';
 import { cleanTag, findMemos, memosText, spotIn, spotLabel, TAG_MAX, tagCounts } from '../core/memos.js';
 import { parseRef, refLabel } from '../core/passages.js';
 import { ask, askText, download, esc, icon, shareText, toast } from '../ui/dom.js';
 import { originalButton } from '../ui/sheet.js';
-import { switchNav } from './parts.js';
+import { diary, makeDiary } from './diary.js';
+import { notesTabs as tabs } from './parts.js';
 
 const look = { q: '', tag: '', sort: 'new' }; // 메모를 열었다 닫아도 보던 목록이 그대로 있게 한다
 const NONE = ' '; // '묶음 없음' 단추. 빈칸은 묶음 이름이 될 수 없다
 
-const date = (d, today) => `${d.slice(0, 4) === today.slice(0, 4) ? '' : `${Number(d.slice(0, 4))}년 `}${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`;
-const tabs = (state, on) => switchNav('노트 안에서', [['notes', `메모 ${state.memos.size || ''}`.trim()], ['notes/kept', `담은 구절 ${state.kept.size || ''}`.trim()]], on);
-
-export function notes(ctx, [section], state) {
+export function notes(ctx, [section, id], state) {
+  if (section === 'diary') return diary(ctx, id, state);
   return section === 'kept' ? keptView(ctx, state) : memoView(ctx, state);
 }
 
@@ -28,7 +30,7 @@ function memoView(ctx, state) {
     const spots = m.spots.filter((s) => spotIn(index, s)).map((s) => spotLabel(index, s));
     return `<li><button class="memo-card" data-act="memo" data-id="${m.id}">${m.pin ? `<span class="pinned">${icon('pin')}<span class="sr">고정함</span></span>` : ''}
       ${spots.length ? `<strong>${esc(spots[0])}${spots.length > 1 ? ` 외 ${spots.length - 1}곳` : ''}</strong>` : ''}<span class="memo-text">${esc(m.text.trim())}</span>
-      <small><span>${date(m.day, state.today)}</span>${m.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</small></button></li>`;
+      <small><span>${dateLabel(m.day, state.today)}</span>${m.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</small></button></li>`;
   };
   const list = () => {
     const hits = findMemos(index, all, look);
@@ -44,7 +46,7 @@ function memoView(ctx, state) {
       <div class="memo-bar"><label>순서 <select data-change="sort">${[['new', '최근에 쓴 것부터'], ['bible', '성경 순서']].map(([v, t]) => `<option value="${v}"${look.sort === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
         ${look.tag ? '<button class="textlink" data-act="rename">묶음 이름 바꾸기</button><button class="textlink" data-act="untag">묶음 없애기</button>' : ''}</div>
       <div id="memos" aria-live="polite">${list()}</div>
-      <button class="textlink" data-act="export">보이는 메모를 글 파일로 내보내기</button>`;
+      <div class="memo-out"><button class="btn quiet" data-act="bind">보이는 메모로 다이어리 만들기</button><button class="textlink" data-act="export">꾸밈 없이 글 파일로 내보내기</button></div>`;
   const empty = `<p class="note">읽다가 떠오른 생각을 적어 두는 곳이에요. 본문에서 낱말이나 절 번호를 누르면 그 구절에 메모를 붙일 수 있고, 묶음을 만들어 정리할 수 있어요.</p>
       <button class="btn" data-act="memo">첫 메모 쓰기</button>`;
 
@@ -79,6 +81,12 @@ function memoView(ctx, state) {
         retag(tag, (t) => t.filter((x) => x !== tag));
         if (look.tag === tag) look.tag = '';
         ctx.refresh();
+      },
+      async bind() {
+        const hits = findMemos(index, all, look);
+        if (!hits.length) return toast('다이어리에 넣을 메모가 없어요');
+        const title = await askText({ title: `메모 ${hits.length}개로 다이어리 만들기`, label: '제목', value: look.tag || '', max: 60, yes: '만들기', no: '그만두기' });
+        if (title !== null) ctx.go(`notes/diary/${makeDiary(title, gather(index, hits, { by: look.sort === 'bible' ? 'bible' : 'date', heads: true, newId }))}`);
       },
       export() {
         const hits = findMemos(index, all, look);
