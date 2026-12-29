@@ -8,7 +8,7 @@ import { cleanTag, findMemos, memosText, spotIn, spotLabel, TAG_MAX, tagCounts }
 import { parseRef, refLabel } from '../core/passages.js';
 import { ask, askText, download, esc, icon, shareText, toast } from '../ui/dom.js';
 import { originalButton } from '../ui/sheet.js';
-import { diary, makeDiary } from './diary.js';
+import { diary, makeAuto, makeDiary } from './diary.js';
 import { notesTabs as tabs } from './parts.js';
 
 const look = { q: '', tag: '', sort: 'new' }; // 메모를 열었다 닫아도 보던 목록이 그대로 있게 한다
@@ -82,11 +82,12 @@ function memoView(ctx, state) {
         if (look.tag === tag) look.tag = '';
         ctx.refresh();
       },
-      async bind() {
+      bind() {
         const hits = findMemos(index, all, look);
         if (!hits.length) return toast('다이어리에 넣을 메모가 없어요');
-        const title = await askText({ title: `메모 ${hits.length}개로 다이어리 만들기`, label: '제목', value: look.tag || '', max: 60, yes: '만들기', no: '그만두기' });
-        if (title !== null) ctx.go(`notes/diary/${makeDiary(title, gather(index, hits, { by: look.sort === 'bible' ? 'bible' : 'date', heads: true, newId }))}`);
+        // 묶음 하나를 그대로 엮으면 새 메모도 저절로 채워지는 다이어리가 된다
+        const id = look.tag && !look.q.trim() ? makeAuto(index, { form: 'tag', key: look.tag }) : makeDiary('', gather(index, hits, { by: look.sort === 'bible' ? 'bible' : 'date', heads: true, newId }));
+        ctx.go(`notes/diary/${id}`);
       },
       export() {
         const hits = findMemos(index, all, look);

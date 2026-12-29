@@ -442,6 +442,16 @@ select { font: inherit; color: var(--ink); min-height: 44px; padding: 6px 10px; 
 .cover-label { position: relative; display: grid; place-items: center; width: 100%; min-height: 58%; padding: 12px 8px; border-radius: 4px; background: var(--sheet); color: var(--mark); font-family: var(--hand); font-size: calc(1.0625rem * var(--hand-scale)); font-weight: 700; line-height: 1.35; text-align: center; }
 .shelf small { display: block; margin-top: 8px; color: var(--soft); font-size: .875rem; }
 
+.readies { margin: 8px 0 24px; }
+.note + [data-act="create"] { margin-top: 20px; }
+.readies h2 { font: 400 1.25rem/1.4 var(--display); }
+.readies ul { display: grid; }
+.ready { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; }
+.ready b { display: block; font: 400 1.125rem/1.4 var(--display); }
+.ready small { display: block; color: var(--soft); font-size: .9375rem; line-height: 1.45; white-space: pre-line; }
+.ready-book { flex: none; display: grid; place-items: center; width: 46px; aspect-ratio: 3 / 4; padding: 6px 5px 6px 10px; border-radius: 3px 7px 7px 3px; background: linear-gradient(90deg, rgb(0 0 0 / .16) 0 5px, transparent 5px), var(--pale); }
+.ready-book i { width: 100%; height: 60%; border-radius: 2px; background: var(--sheet); box-shadow: inset 0 -3px 0 var(--mark); }
+
 /* 다이어리 종이. 앱의 밝고 어두운 화면과 상관없이 고른 색을 쓴다 */
 .f-batang { --hand: var(--scripture); --hand-scale: 1; }
 .f-gothic { --hand: var(--body); --hand-scale: 1; }
@@ -461,6 +471,14 @@ select { font: inherit; color: var(--ink); min-height: 44px; padding: 6px 10px; 
 .piece.on { outline: 2px dashed var(--mark); outline-offset: 6px; }
 .piece-key { position: absolute; z-index: 2; top: -14px; left: 0; padding: 0 12px; border-radius: 12px; background: var(--sheet-ink); color: var(--sheet); font: .875rem/28px var(--body); }
 .piece-key:not(:focus-visible) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* 윗변에 걸친 스티커에 자리를 내준다. 줄 있는 종이에서는 글이 줄에 맞게 한 줄(--u) 단위로 띄운다 */
+.room-corner, .room-crown { margin-top: calc(var(--w) / 2 + 6px); }
+.piece.room-crown > .slip { padding-top: calc(var(--w) / 2 + 12px); }
+.g-line :is(.room-corner, .room-crown) { margin-top: round(up, calc(var(--w) / 2), var(--u)); }
+.g-line .piece.room-crown > .slip { padding-top: round(up, calc(var(--w) / 2 + 6px), var(--u)); }
+.diary h1, .diary h2, .sum { text-wrap: balance; }
+.room { float: right; width: calc(var(--w) / 2 + 10%); height: 0; padding-bottom: calc(var(--w) / 2); }
+.sum { color: var(--sheet-soft); }
 .al-center { text-align: center; }
 .al-right { text-align: right; }
 .slip { white-space: pre-line; }
@@ -468,6 +486,7 @@ select { font: inherit; color: var(--ink); min-height: 44px; padding: 6px 10px; 
 .f-round .slip :is(h1, h2) { font-weight: 400; }
 .diary h1 { font-size: 1.8em; line-height: calc(var(--u) * 1.5); padding: calc(var(--u) / 4) 0; }
 .diary h2 { font-size: 1.3em; line-height: var(--u); }
+.diary.g-line h1 { font-size: 1.5em; line-height: var(--u); padding: var(--u) 0 0; }
 .k-title { min-height: calc(var(--u) * 2); }
 .p-when { color: var(--mark); font-size: .85em; white-space: pre-wrap; }
 .p-verse { font-family: var(--scripture); font-size: calc(1em / var(--hand-scale)); }

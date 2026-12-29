@@ -7,6 +7,7 @@ import { parsePassage, parseRef } from './passages.js';
 export const TITLE_MAX = 60;
 export const PIECES_MAX = 300;
 export const STICKERS_MAX = 12; // 조각 하나에
+export const GONE_MAX = 1000;
 
 /** 종이 색: [이름, 바탕, 글씨, 무늬, 흐린 글씨] */
 export const PAPERS = {
@@ -42,6 +43,8 @@ export const SETS = {
   school: ['공책', { paper: 'white', grid: 'line', font: 'gothic', tint: 'sea', frame: 'plain' }],
   letter: ['편지', { paper: 'barley', grid: 'plain', font: 'brush', tint: 'clay', frame: 'box' }],
   garden: ['텃밭', { paper: 'sprout', grid: 'grid', font: 'round', tint: 'olive', frame: 'slip' }],
+  shore: ['바닷가', { paper: 'dawn', grid: 'plain', font: 'round', tint: 'sea', frame: 'tape' }],
+  table: ['식탁', { paper: 'barley', grid: 'dot', font: 'hand', tint: 'grape', frame: 'slip' }],
 };
 
 const has = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
@@ -55,18 +58,36 @@ export const isLook = (l) => !!l && has(PAPERS, l.paper) && has(GRIDS, l.grid) &
 function isPiece(b, i) {
   if (!b || !isId(b.id) || !KINDS.includes(b.kind) || (b.kind === 'title') !== (i === 0)) return false;
   if ((b.frame !== undefined && !has(FRAMES, b.frame)) || (b.tint !== undefined && !has(TINTS, b.tint)) || (b.align !== undefined && !has(ALIGNS, b.align))) return false;
+  if (![undefined, 'auto', 'me'].includes(b.by) || ![undefined, true].includes(b.sum) || ![undefined, true].includes(b.note)) return false;
   if (!Array.isArray(b.stickers) || b.stickers.length > STICKERS_MAX || !b.stickers.every(isSticker)) return false;
   if (b.kind === 'memo') return isId(b.memo);
   if (b.kind === 'verse') return isSpot(b.spot);
   if (b.kind === 'break') return true;
   return typeof b.text === 'string' && b.text.trim() !== '' && b.text.length <= (b.kind === 'text' ? MEMO_MAX : TITLE_MAX);
 }
-export const isDiary = (e) => isId(e.diary) && isLook(e.look) && Array.isArray(e.pieces) && e.pieces.length >= 1 && e.pieces.length <= PIECES_MAX && e.pieces.every(isPiece) && isDay(e.made);
+/** 저절로 채우는 양식. gone: 사람이 뺀 것들 */
+const isAuto = (a) => a === undefined || (!!a && ['month', 'year', 'tag', 'book', 'kept'].includes(a.form) && typeof a.key === 'string' && a.key !== '' && a.key.length <= 20 && Array.isArray(a.gone) && a.gone.length <= GONE_MAX && a.gone.every((s) => typeof s === 'string' && s.length <= 80));
+/** 알아서 꾸민 모양과 그 차례 */
+const isDress = (d) => d === undefined || (!!d && has(SETS, d.theme) && Number.isInteger(d.seed) && within(d.seed, 0, 1e9));
+export const isDiary = (e) => isAuto(e.auto) && isDress(e.dress) && isId(e.diary) && isLook(e.look) && Array.isArray(e.pieces) && e.pieces.length >= 1 && e.pieces.length <= PIECES_MAX && e.pieces.every(isPiece) && isDay(e.made);
 
 export const piece = (id, kind, more = {}) => ({ id, kind, ...more, stickers: [] });
 export const titleOf = (d) => d.pieces[0].text;
 /** 표지나 조각에 실제로 보이는 모양 */
 export const frameOf = (look, b) => b.frame ?? (b.kind === 'memo' ? look.frame : b.kind === 'verse' ? 'bar' : 'plain');
+
+/**
+ * 조각의 윗변에 걸친 스티커(y가 0)에 내줄 자리: { at: 'crown'(가운데 위) | 'corner'(오른쪽 위), w: 스티커 너비(%) }
+ * 끌어서 옮긴 스티커는 자리를 내주지 않고 글 위에 얹힌다
+ */
+export function roomOf(b) {
+  const top = b.stickers.filter((s) => s.y === 0 && s.x >= 50);
+  if (!top.length) return null;
+  return { at: top.some((s) => s.x === 50) ? 'crown' : 'corner', w: Math.max(...top.map((s) => s.w)) };
+}
+
+/** 스티커 너비 1%가 넓은 종이에서 가질 수 있는 가장 큰 크기(px). 휴대폰에서 꾸민 비율이 A4에서도 비슷하게 남는다 */
+export const STICKER_PX = 4;
 
 /** 메모를 다이어리에 놓을 순서로. 'date'는 처음 쓴 날, 'bible'은 성경 순서(구절 없는 메모는 뒤) */
 export const inOrder = (memos, by) => [...memos].sort((a, b) => (by === 'bible' && place(a) !== place(b) ? place(a) - place(b) : a.made < b.made ? -1 : a.made > b.made ? 1 : a.ts - b.ts));
@@ -96,24 +117,25 @@ const range = (s) => parsePassage(s) ?? { start: parseRef(s).verse, end: parseRe
 
 /**
  * 조각마다 보일 글. 화면, 워드, 글 파일이 모두 이것을 쓴다. 지운 메모의 조각은 빠진다.
- * verses(spot): 그 자리의 절들 [글, …]
+ * verses(spot): 그 자리의 절들 [글, …], kept: 담은 구절과 그때 적은 한 줄
  */
-export function lay(index, { look, pieces }, memos, verses) {
+export function lay(index, { look, pieces, auto }, memos, verses, kept = new Map()) {
   const said = (s, whole) => {
     const { start } = range(s);
     const list = verses(s);
     if (list.length === 1) return list[0];
     return whole ? list.map((t, i) => `${start + i} ${t}`).join(' ') : `${list[0]} …`;
   };
+  const year = ['month', 'year'].includes(auto?.form) ? auto.key : ''; // 한 해의 다이어리에는 날짜마다 해를 적지 않는다
   return pieces.flatMap((b) => {
     const out = (parts) => [{ ...b, frame: frameOf(look, b), tint: b.tint ?? look.tint, align: b.align ?? 'left', parts }];
     if (b.kind === 'break') return out([]);
-    if (b.kind === 'verse') return spotIn(index, b.spot) ? out([{ as: 'verse', text: said(b.spot, true) }, { as: 'from', text: spotLabel(index, b.spot) }]) : [];
+    if (b.kind === 'verse') return spotIn(index, b.spot) ? out([{ as: 'verse', text: said(b.spot, true) }, { as: 'from', text: spotLabel(index, b.spot) }, ...(b.note && kept.get(b.spot)?.note.trim() ? [{ as: 'body', text: kept.get(b.spot).note.trim() }] : [])]) : [];
     if (b.kind !== 'memo') return out([{ as: b.kind === 'text' ? 'body' : b.kind, text: b.text.trim() }]);
     const m = memos.get(b.memo);
     if (!m) return [];
     const spots = m.spots.filter((s) => spotIn(index, s));
-    const about = [look.date && dateLabel(m.made), look.spot && spots.map((s) => spotLabel(index, s)).join(', ')].filter(Boolean).join('   ');
+    const about = [look.date && dateLabel(m.made, year), look.spot && spots.map((s) => spotLabel(index, s)).join(', ')].filter(Boolean).join('   ');
     return out([...(about ? [{ as: 'when', text: about }] : []),
       ...(look.verse ? spots.map((s) => ({ as: 'verse', text: said(s, false) + (look.spot ? '' : ` (${spotLabel(index, s)})`) })) : []),
       { as: 'body', text: m.text.trim() }]);
